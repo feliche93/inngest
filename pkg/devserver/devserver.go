@@ -403,9 +403,7 @@ func start(ctx context.Context, opts StartOpts) error {
 	debouncer := debounce.NewRedisDebouncer(unshardedClient.Debounce(), queueShard, rq)
 	croner := cron.NewRedisCronManager(queueShard, rq, l)
 
-	sn := singleton.New(ctx, map[string]*redis_state.QueueClient{
-		consts.DefaultQueueShardName: unshardedClient.Queue(),
-	}, shardRegistry)
+	sn := singleton.New(ctx, shardRegistry)
 
 	conditionalConnectTracer := itrace.NewConditionalTracer(itrace.ConnectTracer(), itrace.AlwaysTrace)
 
@@ -774,10 +772,9 @@ func start(ctx context.Context, opts StartOpts) error {
 			Port:            ds.Opts.DebugAPIPort,
 			PauseManager:    pauseMgr,
 			CapacityManager: cm,
-			// Dependencies for batching, singleton, and debounce insights
-			BatchManager:   batcher,
-			SingletonStore: sn,
-			Debouncer:      debouncer,
+			// Dependencies for batching and debounce insights
+			BatchManager: batcher,
+			Debouncer:    debouncer,
 		}))
 	}
 
